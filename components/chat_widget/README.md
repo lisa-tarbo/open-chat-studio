@@ -46,7 +46,7 @@ pnpm test
 
 ## Making Changes
 
-To make changes to the component, you can edit the files in the `src/components/open-chat-studio-widget` directory. You can
+To make changes to the component, you can edit the files in the `src/components/ocs-chat` directory. You can
 also edit the `src/index.html` file to change the page that is loaded when you run `pnpm start`.
 
 ### Styling

@@ -65,4 +65,8 @@ and fails admission. `min_widget_version` reports it for `oauth` channels (in pl
 `SESSION_TOKEN` level's own `0.9.0`, which would understate what the embed needs), and saving a
 channel into `oauth` mode warns when the last-reported version is below it.
 
-See `docs/design/oauth-chat-widget.md` for the admission model as a whole.
+See [the OAuth chat widget design](../../design/oauth-chat-widget.md) for the admission model as a whole.
+
+Decision records: [ADR-0044](../../adr/0044-durable-per-channel-widget-auth-policy.md) (per-channel policy),
+[ADR-0045](../../adr/0045-ratchet-widget-auth-level-on-upgrade.md) (ratcheting on upgrade) and
+[ADR-0059](../../adr/0059-chat-api-channel-credential-mode.md) (credential mode).
