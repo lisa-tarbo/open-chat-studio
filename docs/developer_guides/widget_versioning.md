@@ -6,41 +6,6 @@ version policy lives in `apps/channels/widget_versions.py`.
 
 See also [Per-channel authentication policy](code_systems/widget_authentication.md).
 
-## How version tracking works
-
-- The widget sends `x-ocs-widget-version` on chat API requests (since v0.5.1).
-- `chat_start_session` persists it to `ExperimentChannel.widget_version` /
-  `widget_version_updated_at` (unaudited telemetry columns, throttled writes).
-- The channel button and widget params dialog show upgrade/deprecation badges
-  based on `get_widget_update_status()`.
-
-## Auditing which versions are in use
-
-`list_outdated_widget_versions` reports embedded-widget channels running anything
-older than `LATEST_VERSION`, with a session count per channel:
-
-        python manage.py list_outdated_widget_versions
-
-Only channels with real recent usage are listed: a session counts when it has at
-least one **human** message inside the activity window (30 days by default), and a
-channel appears only if that count is non-zero — so the session count is exactly
-the traffic that qualified it. Each row is classified `sunset` (past `sunset_at`),
-`deprecated` (covered by a `WidgetDeprecation`) or `outdated` (older than latest,
-still supported).
-
-Channels that have never reported a version (`widget_version` is `null`) are
-excluded, since their version can't be determined; `--include-unreported` adds
-them under a fourth status, `unreported`. They deliberately get no deprecation
-verdict or sunset date — a null version only means the recording path never ran,
-so the widget could equally be on `LATEST_VERSION`. Note that `unknown` is different — that is what a pre-0.5.1 widget gets
-recorded as, and it always appears in the report: it counts as older than every
-release, so it shows as `deprecated` (or `sunset`) under the configured
-deprecation, and as `outdated` when no deprecation is configured.
-
-Useful options: `--days N` to change the window, `--team <slug>` to scope to one
-team, `--deprecated-only` to drop merely-outdated rows, and `--format csv` for a
-spreadsheet-ready dump (adds the chatbot URL and channel ID).
-
 ## Releasing a new widget version
 
 A release takes two PRs, because `LATEST_VERSION` must not reach production
@@ -96,6 +61,41 @@ before the package is on npm.
    `--force` is needed alongside `--dry-run` because the fixed slug is already
    marked applied from an earlier release, and the applied check runs before the
    dry-run branch. `--dry-run` still writes nothing.
+
+## How version tracking works
+
+- The widget sends `x-ocs-widget-version` on chat API requests (since v0.5.1).
+- `chat_start_session` persists it to `ExperimentChannel.widget_version` /
+  `widget_version_updated_at` (unaudited telemetry columns, throttled writes).
+- The channel button and widget params dialog show upgrade/deprecation badges
+  based on `get_widget_update_status()`.
+
+## Auditing which versions are in use
+
+`list_outdated_widget_versions` reports embedded-widget channels running anything
+older than `LATEST_VERSION`, with a session count per channel:
+
+        python manage.py list_outdated_widget_versions
+
+Only channels with real recent usage are listed: a session counts when it has at
+least one **human** message inside the activity window (30 days by default), and a
+channel appears only if that count is non-zero — so the session count is exactly
+the traffic that qualified it. Each row is classified `sunset` (past `sunset_at`),
+`deprecated` (covered by a `WidgetDeprecation`) or `outdated` (older than latest,
+still supported).
+
+Channels that have never reported a version (`widget_version` is `null`) are
+excluded, since their version can't be determined; `--include-unreported` adds
+them under a fourth status, `unreported`. They deliberately get no deprecation
+verdict or sunset date — a null version only means the recording path never ran,
+so the widget could equally be on `LATEST_VERSION`. Note that `unknown` is different — that is what a pre-0.5.1 widget gets
+recorded as, and it always appears in the report: it counts as older than every
+release, so it shows as `deprecated` (or `sunset`) under the configured
+deprecation, and as `outdated` when no deprecation is configured.
+
+Useful options: `--days N` to change the window, `--team <slug>` to scope to one
+team, `--deprecated-only` to drop merely-outdated rows, and `--format csv` for a
+spreadsheet-ready dump (adds the chatbot URL and channel ID).
 
 ## Deprecating old versions
 
