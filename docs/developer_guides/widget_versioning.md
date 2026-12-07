@@ -4,6 +4,62 @@ The chat widget (`open-chat-studio-widget` on npm, source in `components/chat_wi
 is embedded on customer sites with a version-pinned script tag. The Django app's
 version policy lives in `apps/channels/widget_versions.py`.
 
+## Releasing a new widget version
+
+A release takes two PRs, because `LATEST_VERSION` must not reach production
+before the package is on npm.
+
+1. Release PR: bump the version in `components/chat_widget/package.json`
+   (`npm version [patch|minor|major]` in `components/chat_widget`) and merge it.
+2. Tag the merge commit on `main` with `w_v<version>` and push the tag:
+
+        git tag w_v0.16.0
+        git push origin w_v0.16.0
+
+   The tag triggers the
+   [Publish Package workflow](https://github.com/dimagi/open-chat-studio/actions/workflows/publish_widget.yml),
+   which builds the widget and runs `npm publish`. Do not publish by hand. Do not
+   tag an unmerged branch: npm does not allow republishing a version, so the
+   package could no longer be corrected to match `main`.
+3. Confirm the version is on npm, e.g. `npm view open-chat-studio-widget version`.
+4. Follow-up PR: bump `LATEST_VERSION` in `apps/channels/widget_versions.py`.
+   The embed snippet (`{% widget_script_url %}`) loads the widget from
+   `unpkg.com/open-chat-studio-widget@<LATEST_VERSION>`, so deploying the bump
+   before the package exists gives new embeds a broken script URL. The embed
+   snippet and the "update available" badges follow automatically.
+5. Optionally announce the release in-app, in the same follow-up PR. Add a data migration in
+   `apps/channels/migrations/` that triggers the notification on deploy, with the
+   version and release notes inline:
+
+        from apps.data_migrations.utils.migrations import DeferDataMigration
+
+        operations = [
+            DeferDataMigration(
+                "notify_widget_version_release",
+                command_options={
+                    "force": True,
+                    "widget_version": "0.10.0",
+                    "notes": "Adds dark mode and faster load times.",
+                    "changelog_url": "https://docs.openchatstudio.com/chat_widget/",
+                },
+            ),
+        ]
+
+   `widget_version` defaults to `LATEST_VERSION` and `changelog_url` to the chat
+   widget docs, so both can be omitted. The migration must depend on
+   `("data_migrations", "0002_deferreddatamigration")`; the notification is sent
+   after `migrate` finishes (see
+   [deferred data migrations](custom_migrations.md#deferred-data-migrations)). Every team with an embedded-widget
+   channel gets an INFO notification linking to their widget chatbots and the
+   changelog. The command slug is fixed; Django tracks each migration's single
+   run, so `force=True` is required and nothing needs bumping. Preview with:
+
+        python manage.py notify_widget_version_release --force --dry-run --widget-version 0.10.0
+
+   `--force` is needed alongside `--dry-run` because the fixed slug is already
+   marked applied from an earlier release, and the applied check runs before the
+   dry-run branch. `--dry-run` still writes nothing.
+
 ## How version tracking works
 
 - The widget sends `x-ocs-widget-version` on chat API requests (since v0.5.1).
@@ -105,62 +161,6 @@ and fails admission. `min_widget_version` reports it for `oauth` channels (in pl
 channel into `oauth` mode warns when the last-reported version is below it.
 
 See `docs/design/oauth-chat-widget.md` for the admission model as a whole.
-
-## Releasing a new widget version
-
-A release takes two PRs, because `LATEST_VERSION` must not reach production
-before the package is on npm.
-
-1. Release PR: bump the version in `components/chat_widget/package.json`
-   (`npm version [patch|minor|major]` in `components/chat_widget`) and merge it.
-2. Tag the merge commit on `main` with `w_v<version>` and push the tag:
-
-        git tag w_v0.16.0
-        git push origin w_v0.16.0
-
-   The tag triggers the
-   [Publish Package workflow](https://github.com/dimagi/open-chat-studio/actions/workflows/publish_widget.yml),
-   which builds the widget and runs `npm publish`. Do not publish by hand. Do not
-   tag an unmerged branch: npm does not allow republishing a version, so the
-   package could no longer be corrected to match `main`.
-3. Confirm the version is on npm, e.g. `npm view open-chat-studio-widget version`.
-4. Follow-up PR: bump `LATEST_VERSION` in `apps/channels/widget_versions.py`.
-   The embed snippet (`{% widget_script_url %}`) loads the widget from
-   `unpkg.com/open-chat-studio-widget@<LATEST_VERSION>`, so deploying the bump
-   before the package exists gives new embeds a broken script URL. The embed
-   snippet and the "update available" badges follow automatically.
-5. Optionally announce the release in-app, in the same follow-up PR. Add a data migration in
-   `apps/channels/migrations/` that triggers the notification on deploy, with the
-   version and release notes inline:
-
-        from apps.data_migrations.utils.migrations import DeferDataMigration
-
-        operations = [
-            DeferDataMigration(
-                "notify_widget_version_release",
-                command_options={
-                    "force": True,
-                    "widget_version": "0.10.0",
-                    "notes": "Adds dark mode and faster load times.",
-                    "changelog_url": "https://docs.openchatstudio.com/chat_widget/",
-                },
-            ),
-        ]
-
-   `widget_version` defaults to `LATEST_VERSION` and `changelog_url` to the chat
-   widget docs, so both can be omitted. The migration must depend on
-   `("data_migrations", "0002_deferreddatamigration")`; the notification is sent
-   after `migrate` finishes (see
-   [deferred data migrations](custom_migrations.md#deferred-data-migrations)). Every team with an embedded-widget
-   channel gets an INFO notification linking to their widget chatbots and the
-   changelog. The command slug is fixed; Django tracks each migration's single
-   run, so `force=True` is required and nothing needs bumping. Preview with:
-
-        python manage.py notify_widget_version_release --force --dry-run --widget-version 0.10.0
-
-   `--force` is needed alongside `--dry-run` because the fixed slug is already
-   marked applied from an earlier release, and the applied check runs before the
-   dry-run branch. `--dry-run` still writes nothing.
 
 ## Deprecating old versions
 
