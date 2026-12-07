@@ -19,7 +19,7 @@ This can happen when:
 
 - Your PR doesn't touch `apps/`, `components/`, `config/`, `assets/`, or `templates/` (e.g. tech docs-only changes) — the dispatch workflow only triggers on those paths.
 - You ticked the checkbox after the PR was merged — the workflow reads the PR description as it was at merge time, so editing it afterwards has no effect.
-- You edited the checkbox text. The workflow looks for a ticked box whose text contains "requires docs", "requires changelog" or "requires documentation".
+- You edited the checkbox text. The workflow only matches `[x] This PR requires docs/changelog update` (case-insensitive).
 - Your PR came from a fork. GitHub does not give fork PRs access to the secret the dispatch needs, so the dispatch step fails.
 
 If the dispatch was sent but the docs repo's workflow then failed, it posts a comment on your PR with a link to the failed run.
