@@ -36,8 +36,8 @@ Most PRs fall into one main case, plus two variants. Follow whichever applies:
 If your PR touches the chat widget (files under `components/`):
 
 1. Keep widget changes in a separate PR from any main app changes — a PR touching both is treated as a widget change, and only the widget changelog gets updated.
-2. Check the **"This PR requires docs/changelog update"** checkbox, same as the main case.
-3. If the PR releases a new widget version, include the version number in the PR description (e.g. "v0.4.9"). Claude uses it when writing the widget changelog entry.
+2. Check the **"This PR requires docs/changelog update"** checkbox on each widget PR that changes behavior for participants or for people who embed the widget.
+3. When [releasing a new widget version](../widget_versioning.md#releasing-a-new-widget-version), leave the box unchecked on the release PR and check it on the follow-up `LATEST_VERSION` PR, which adds an entry to the main changelog.
 4. The automation writes to `docs/chat_widget/changelog.md` instead of `docs/changelog.md` — see [Changelog Automation](changelog_automation.md) for how that works.
 
 ### 3. Self-hosted operator-impacting changes (manual process)

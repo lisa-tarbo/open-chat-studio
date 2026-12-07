@@ -13,6 +13,7 @@ before the package is on npm.
 
 1. Release PR: bump the version in `components/chat_widget/package.json`
    (`npm version [patch|minor|major]` in `components/chat_widget`) and merge it.
+   Leave the docs/changelog box unchecked.
 2. Tag the merge commit on `main` with `w_v<version>` and push the tag:
 
         git tag w_v0.16.0
@@ -29,6 +30,8 @@ before the package is on npm.
    `unpkg.com/open-chat-studio-widget@<LATEST_VERSION>`, so deploying the bump
    before the package exists gives new embeds a broken script URL. The embed
    snippet and the "update available" badges follow automatically.
+   Check the docs/changelog box, so the new version is announced in the main
+   product changelog (see [widget changes](user_docs/index.md#2-widget-changes)).
 5. Optionally announce the release in-app, in the same follow-up PR. Add a data migration in
    `apps/channels/migrations/` that triggers the notification on deploy, with the
    version and release notes inline:
@@ -61,6 +64,11 @@ before the package is on npm.
    `--force` is needed alongside `--dry-run` because the fixed slug is already
    marked applied from an earlier release, and the applied check runs before the
    dry-run branch. `--dry-run` still writes nothing.
+6. In the [docs repo](https://github.com/dimagi/open-chat-studio-docs), publish
+   the widget changelog. On the `widget-develop` branch, check that
+   `docs/chat_widget/changelog.md` lists every change in the release under a
+   `v<version> (<release date>)` heading, and add anything missing. Then merge
+   `widget-develop` into `main`.
 
 ## How version tracking works
 
